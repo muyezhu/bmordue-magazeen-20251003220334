@@ -17,16 +17,17 @@ export function startInteractiveSession() {
     console.log('1. Add an article');
     console.log('2. Add an interest');
     console.log('3. Add a chat highlight');
-    console.log('4. Generate magazine');
-    console.log('5. View current content');
-    console.log('6. Exit');
+    console.log('4. Manage Claude chats');
+    console.log('5. Generate magazine');
+    console.log('6. View current content');
+    console.log('7. Exit');
 
     const rl = readline.createInterface({
         input: process.stdin,
         output: process.stdout
     });
 
-    rl.question('\nEnter your choice (1-6): ', (choice) => {
+    rl.question('\nEnter your choice (1-7): ', (choice) => {
         switch(choice) {
             case '1':
                 promptForArticle(rl);
@@ -38,6 +39,9 @@ export function startInteractiveSession() {
                 promptForChatHighlight(rl);
                 break;
             case '4':
+                manageClaudeChats(rl);
+                break;
+            case '5':
                 magazineGenerator.generateMagazine()
                     .then(path => {
                         console.log(`\nMagazine generated: ${path}`);
@@ -48,11 +52,11 @@ export function startInteractiveSession() {
                         rl.close();
                     });
                 break;
-            case '5':
+            case '6':
                 showCurrentContent();
                 rl.close();
                 break;
-            case '6':
+            case '7':
             default:
                 rl.close();
                 break;
@@ -125,6 +129,8 @@ function showCurrentContent() {
     console.log(`Articles: ${contentManager.content.articles.length}`);
     console.log(`Interests: ${contentManager.content.interests.length}`);
     console.log(`Chat Highlights: ${contentManager.content.chatHighlights.length}`);
+    const selectedClaudeChats = contentManager.content.claudeChats.filter(chat => chat.selected).length;
+    console.log(`Claude Chats: ${contentManager.content.claudeChats.length} (Selected: ${selectedClaudeChats})`);
 
     if (contentManager.content.articles.length > 0) {
         console.log('\nRecent Articles:');
@@ -139,6 +145,102 @@ function showCurrentContent() {
             console.log(`  - ${interest.topic} (${interest.priority} priority)`);
         });
     }
+}
+
+function manageClaudeChats(rl) {
+    const chats = contentManager.content.claudeChats;
+    if (!chats.length) {
+        console.log('\nNo Claude chats available. Import chats before managing selections.');
+        rl.close();
+        return;
+    }
+
+    const pageSize = 5;
+    let currentPage = 0;
+
+    const renderPage = () => {
+        const totalPages = Math.max(1, Math.ceil(chats.length / pageSize));
+        if (currentPage >= totalPages) {
+            currentPage = totalPages - 1;
+        }
+        if (currentPage < 0) {
+            currentPage = 0;
+        }
+
+        const startIndex = currentPage * pageSize;
+        const pageChats = chats.slice(startIndex, startIndex + pageSize);
+
+        console.log(`\n=== Claude Chats (Page ${currentPage + 1} of ${totalPages}) ===`);
+        pageChats.forEach((chat, index) => {
+            const status = chat.selected ? '[x]' : '[ ]';
+            const messageCount = Array.isArray(chat.conversation) ? chat.conversation.length : 0;
+            console.log(`${index + 1}. ${status} ${chat.title} (${messageCount} messages)`);
+        });
+
+        console.log('\nCommands:');
+        console.log('  [number] - Toggle selection for chat on this page');
+        console.log('  n - Next page');
+        console.log('  p - Previous page');
+        console.log('  q - Save selections and exit');
+
+        rl.question('Enter command: ', handleCommand);
+    };
+
+    const handleCommand = (input) => {
+        const trimmed = input.trim().toLowerCase();
+
+        if (!trimmed) {
+            renderPage();
+            return;
+        }
+
+        if (trimmed === 'n' || trimmed === 'next') {
+            if ((currentPage + 1) * pageSize < chats.length) {
+                currentPage += 1;
+            }
+            renderPage();
+            return;
+        }
+
+        if (trimmed === 'p' || trimmed === 'prev' || trimmed === 'previous') {
+            if (currentPage > 0) {
+                currentPage -= 1;
+            }
+            renderPage();
+            return;
+        }
+
+        if (trimmed === 'q' || trimmed === 'quit' || trimmed === 'exit') {
+            console.log('Claude chat selections updated.');
+            rl.close();
+            return;
+        }
+
+        const numericChoice = Number(trimmed);
+        if (Number.isInteger(numericChoice)) {
+            const pageIndex = numericChoice - 1;
+            const chatIndex = currentPage * pageSize + pageIndex;
+            if (pageIndex >= 0 && pageIndex < pageSize && chatIndex < chats.length) {
+                const chat = chats[chatIndex];
+                const newState = contentManager.toggleClaudeChatSelection(chat.id);
+                if (newState === null) {
+                    console.log('Unable to update selection for that chat.');
+                } else {
+                    const stateLabel = newState ? 'selected' : 'deselected';
+                    console.log(`Chat "${chat.title}" ${stateLabel}.`);
+                }
+            } else {
+                console.log('Please enter a number corresponding to one of the chats on this page.');
+            }
+            renderPage();
+            return;
+        }
+
+        console.log('Unrecognized command. Try again.');
+        renderPage();
+    };
+
+    renderPage();
 }
 
 // Main CLI logic

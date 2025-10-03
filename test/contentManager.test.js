@@ -1,13 +1,6 @@
 import { ContentManager } from '../src/contentManager.js';
 import { jest } from '@jest/globals';
-import fs from 'fs';
-
-// Mock the fs module using a factory to provide mock functions for named exports
-jest.mock('fs', () => ({
-    existsSync: jest.fn(),
-    readFileSync: jest.fn(),
-    writeFileSync: jest.fn(),
-}));
+let mockFs;
 
 describe('ContentManager - Claude Chat Import', () => {
     let contentManager;
@@ -46,28 +39,34 @@ describe('ContentManager - Claude Chat Import', () => {
 ]`;
 
     beforeEach(() => {
+        mockFs = {
+            existsSync: jest.fn(),
+            readFileSync: jest.fn(),
+            writeFileSync: jest.fn(),
+        };
+
         jest.clearAllMocks(); // Clear mocks before each test
 
         // Configure the mock implementations for fs functions provided by jest.mock factory
-        fs.existsSync.mockImplementation(filePath => {
+        mockFs.existsSync.mockImplementation(filePath => {
             if (filePath === mockContentFile) return false;
             if (filePath === sampleClaudeExportPath) return true;
             return false;
         });
         // Default readFileSync mock
-        fs.readFileSync.mockImplementation(filePath => {
+        mockFs.readFileSync.mockImplementation(filePath => {
             if (filePath === sampleClaudeExportPath) {
                 return fixtureData;
             }
             return '';
         });
-        fs.writeFileSync.mockImplementation(() => {});
+        mockFs.writeFileSync.mockImplementation(() => {});
 
         // Initialize ContentManager for each test
         // Ensure that the constructor does not try to read a non-existent mock file during setup
         // by ensuring existsSync for mockContentFile returns false initially (handled by mock above).
         // by ensuring existsSync for mockContentFile returns false initially.
-        contentManager = new ContentManager(mockContentFile);
+        contentManager = new ContentManager(mockContentFile, mockFs);
         // Clear any claudeChats that might have been loaded if a mock file was somehow present
         contentManager.content.claudeChats = [];
     });
@@ -80,7 +79,7 @@ describe('ContentManager - Claude Chat Import', () => {
         // The beforeEach setup already configures readFileSync to return fixtureData for sampleClaudeExportPath
         const importCount = contentManager.importClaudeChatsFromFile(sampleClaudeExportPath);
 
-        expect(fs.readFileSync).toHaveBeenCalledWith(sampleClaudeExportPath, 'utf8');
+        expect(mockFs.readFileSync).toHaveBeenCalledWith(sampleClaudeExportPath, 'utf8');
         expect(importCount).toBe(2); // Two valid chats in the fixtureData
         expect(contentManager.content.claudeChats.length).toBe(2);
 
@@ -92,12 +91,14 @@ describe('ContentManager - Claude Chat Import', () => {
         expect(firstChat.conversation[0].text).toBe("This script is posting a message to Mastodon, but the file attachment is not included. Can you see what the problem is?");
         expect(firstChat.category).toBe("Claude Import");
         expect(firstChat.dateAdded).toBe("2023-08-28T12:12:59.569801Z");
+        expect(firstChat.selected).toBe(false);
 
         const secondChat = contentManager.content.claudeChats[1];
         expect(secondChat.id).toBe("a1b2c3d4-e5f6-7890-1234-abcdef123456");
         expect(secondChat.title).toBe("Second Chat Example");
+        expect(secondChat.selected).toBe(false);
 
-        expect(fs.writeFileSync).toHaveBeenCalledTimes(1); // saveContent should be called
+        expect(mockFs.writeFileSync).toHaveBeenCalledTimes(1); // saveContent should be called
     });
 
     test('should not import duplicate chats', () => {
@@ -107,11 +108,11 @@ describe('ContentManager - Claude Chat Import', () => {
 
         expect(contentManager.content.claudeChats.length).toBe(2); // Still 2, not 4
         expect(importCountSecond).toBe(0); // 0 new chats imported
-        expect(fs.writeFileSync).toHaveBeenCalledTimes(1); // saveContent called only for the first import
+        expect(mockFs.writeFileSync).toHaveBeenCalledTimes(1); // saveContent called only for the first import
     });
 
     test('should handle file not found for import', () => {
-        fs.existsSync.mockReturnValue(false); // Simulate file does not exist
+        mockFs.existsSync.mockReturnValue(false); // Simulate file does not exist
 
         // Suppress console.error for this test
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -121,14 +122,14 @@ describe('ContentManager - Claude Chat Import', () => {
         expect(importCount).toBe(0);
         expect(contentManager.content.claudeChats.length).toBe(0);
         expect(consoleErrorSpy).toHaveBeenCalledWith("Error: File not found at nonexistent/path.json");
-        expect(fs.writeFileSync).not.toHaveBeenCalled();
+        expect(mockFs.writeFileSync).not.toHaveBeenCalled();
 
         consoleErrorSpy.mockRestore();
     });
 
     test('should handle invalid JSON format in import file', () => {
         // Override the default readFileSync mock for this specific test case
-        fs.readFileSync.mockImplementation(filePath => {
+        mockFs.readFileSync.mockImplementation(filePath => {
             if (filePath === sampleClaudeExportPath) {
                 return "This is not JSON";
             }
@@ -141,14 +142,14 @@ describe('ContentManager - Claude Chat Import', () => {
         expect(importCount).toBe(0);
         expect(contentManager.content.claudeChats.length).toBe(0);
         expect(consoleErrorSpy).toHaveBeenCalledWith(`Error importing Claude chats from ${sampleClaudeExportPath}:`, expect.any(SyntaxError));
-        expect(fs.writeFileSync).not.toHaveBeenCalled();
+        expect(mockFs.writeFileSync).not.toHaveBeenCalled();
 
         consoleErrorSpy.mockRestore();
     });
 
     test('should handle JSON that is not an array', () => {
         // Override the default readFileSync mock
-        fs.readFileSync.mockImplementation(filePath => {
+        mockFs.readFileSync.mockImplementation(filePath => {
             if (filePath === sampleClaudeExportPath) {
                 return JSON.stringify({ "not": "an array" });
             }
@@ -160,7 +161,7 @@ describe('ContentManager - Claude Chat Import', () => {
 
         expect(importCount).toBe(0);
         expect(consoleErrorSpy).toHaveBeenCalledWith('Error: Expected an array of chats from the JSON file.');
-        expect(fs.writeFileSync).not.toHaveBeenCalled();
+        expect(mockFs.writeFileSync).not.toHaveBeenCalled();
         consoleErrorSpy.mockRestore();
     });
 
@@ -182,8 +183,8 @@ describe('ContentManager - Claude Chat Import', () => {
 
     test('should create claudeChats array in content if it does not exist (backward compatibility)', () => {
         // Specific mock setup for this test
-        fs.existsSync.mockImplementation(filePath => filePath === mockContentFile);
-        fs.readFileSync.mockImplementation(filePath => {
+        mockFs.existsSync.mockImplementation(filePath => filePath === mockContentFile);
+        mockFs.readFileSync.mockImplementation(filePath => {
             if (filePath === mockContentFile) {
                 return JSON.stringify({
                     metadata: {},
@@ -195,7 +196,7 @@ describe('ContentManager - Claude Chat Import', () => {
             return '';
         });
 
-        const cm = new ContentManager(mockContentFile);
+        const cm = new ContentManager(mockContentFile, mockFs);
         expect(cm.content.claudeChats).toEqual([]);
     });
 });

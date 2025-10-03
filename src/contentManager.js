@@ -33,16 +33,22 @@ export class ContentManager {
             if (!this.content.claudeChats) {
                 this.content.claudeChats = [];
             }
+            this.content.claudeChats = this.content.claudeChats.map(chat => ({
+                ...chat,
+                selected: chat?.selected ?? false
+            }));
         } catch (error) {
             console.error('Error loading content:', error);
             this.content = { metadata: {}, articles: [], interests: [], chatHighlights: [], claudeChats: [] };
         }
     }
 
-    saveContent() {
+    saveContent(silent = false) {
         try {
             this.fsUtils.writeFileSync(this.contentFile, JSON.stringify(this.content, null, 2));
-            console.log('Content saved successfully!');
+            if (!silent) {
+                console.log('Content saved successfully!');
+            }
         } catch (error) {
             console.error('Error saving content:', error);
         }
@@ -133,7 +139,8 @@ export class ContentManager {
                         insights: "", // Default or to be filled manually
                         category: "Claude Import", // Default category
                         dateAdded: chat.created_at || new Date().toISOString(), // Use Claude's creation date
-                        originalImportDate: new Date().toISOString() // Mark when it was imported
+                        originalImportDate: new Date().toISOString(), // Mark when it was imported
+                        selected: false
                     };
 
                     // Avoid duplicates based on ID
@@ -158,5 +165,27 @@ export class ContentManager {
             console.error(`Error importing Claude chats from ${filePath}:`, error);
             return 0;
         }
+    }
+
+    toggleClaudeChatSelection(chatId) {
+        const chat = this.content.claudeChats.find(existingChat => existingChat.id === chatId);
+        if (!chat) {
+            return null;
+        }
+
+        chat.selected = !chat.selected;
+        this.saveContent(true);
+        return chat.selected;
+    }
+
+    setClaudeChatSelection(chatId, selected) {
+        const chat = this.content.claudeChats.find(existingChat => existingChat.id === chatId);
+        if (!chat) {
+            return false;
+        }
+
+        chat.selected = Boolean(selected);
+        this.saveContent(true);
+        return true;
     }
 }
