@@ -101,6 +101,10 @@ export class ContentManager {
         return text.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(word => word.length > 0).length;
     }
 
+    getSelectedClaudeChats() {
+        return this.content.claudeChats.filter(chat => chat.selectedForMagazine);
+    }
+
     importClaudeChatsFromFile(filePath) {
         try {
             if (!this.fsUtils.existsSync(filePath)) {
@@ -133,7 +137,8 @@ export class ContentManager {
                         insights: "", // Default or to be filled manually
                         category: "Claude Import", // Default category
                         dateAdded: chat.created_at || new Date().toISOString(), // Use Claude's creation date
-                        originalImportDate: new Date().toISOString() // Mark when it was imported
+                        originalImportDate: new Date().toISOString(), // Mark when it was imported
+                        selectedForMagazine: false // Default to not selected
                     };
 
                     // Avoid duplicates based on ID
