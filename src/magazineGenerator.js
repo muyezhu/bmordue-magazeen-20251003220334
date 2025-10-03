@@ -32,6 +32,22 @@ export class MagazineGenerator {
             );
         });
 
+        // Add selected Claude chats
+        this.contentManager.content.claudeChats
+            .filter(chat => chat.selectedForEpub)
+            .forEach(chat => {
+                const chatContent = chat.conversation.map(msg =>
+                    `<p><strong>${msg.sender}:</strong> ${msg.text.replace(/\n/g, '<br>')}</p>`
+                ).join('');
+
+                generator.addArticle(
+                    chat.title,
+                    chatContent,
+                    "Claude Conversation",
+                    chat.category
+                );
+            });
+
         // Generate the EPUB file
         const date = new Date();
         const outputPath = `./out/magazine-${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}.epub`;

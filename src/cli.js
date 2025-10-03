@@ -17,16 +17,17 @@ export function startInteractiveSession() {
     console.log('1. Add an article');
     console.log('2. Add an interest');
     console.log('3. Add a chat highlight');
-    console.log('4. Generate magazine');
-    console.log('5. View current content');
-    console.log('6. Exit');
+    console.log('4. Manage Claude Chats');
+    console.log('5. Generate magazine');
+    console.log('6. View current content');
+    console.log('7. Exit');
 
     const rl = readline.createInterface({
         input: process.stdin,
         output: process.stdout
     });
 
-    rl.question('\nEnter your choice (1-6): ', (choice) => {
+    rl.question('\nEnter your choice (1-7): ', (choice) => {
         switch(choice) {
             case '1':
                 promptForArticle(rl);
@@ -38,6 +39,9 @@ export function startInteractiveSession() {
                 promptForChatHighlight(rl);
                 break;
             case '4':
+                manageClaudeChats(rl);
+                break;
+            case '5':
                 magazineGenerator.generateMagazine()
                     .then(path => {
                         console.log(`\nMagazine generated: ${path}`);
@@ -48,14 +52,54 @@ export function startInteractiveSession() {
                         rl.close();
                     });
                 break;
-            case '5':
+            case '6':
                 showCurrentContent();
                 rl.close();
                 break;
-            case '6':
+            case '7':
             default:
                 rl.close();
                 break;
+        }
+    });
+}
+
+function manageClaudeChats(rl, page = 1) {
+    const chats = contentManager.content.claudeChats;
+    const itemsPerPage = 10;
+    const totalPages = Math.ceil(chats.length / itemsPerPage);
+    const startIndex = (page - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const pageChats = chats.slice(startIndex, endIndex);
+
+    console.log(`\n=== Manage Claude Chats (Page ${page}/${totalPages}) ===`);
+    pageChats.forEach((chat, index) => {
+        const selection = chat.selectedForEpub ? '[x]' : '[ ]';
+        console.log(`${startIndex + index + 1}. ${selection} ${chat.title}`);
+    });
+
+    console.log('\nOptions:');
+    console.log(' - Enter a number to toggle selection');
+    if (page < totalPages) console.log(' - \'n\' for next page');
+    if (page > 1) console.log(' - \'p\' for previous page');
+    console.log(' - \'b\' to go back to the main menu');
+
+    rl.question('\nEnter your choice: ', (choice) => {
+        const choiceNum = parseInt(choice);
+        if (!isNaN(choiceNum) && choiceNum > 0 && choiceNum <= chats.length) {
+            const chatId = chats[choiceNum - 1].id;
+            contentManager.toggleClaudeChatSelection(chatId);
+            manageClaudeChats(rl, page); // Refresh the page
+        } else if (choice.toLowerCase() === 'n' && page < totalPages) {
+            manageClaudeChats(rl, page + 1);
+        } else if (choice.toLowerCase() === 'p' && page > 1) {
+            manageClaudeChats(rl, page - 1);
+        } else if (choice.toLowerCase() === 'b') {
+            rl.close();
+            startInteractiveSession();
+        } else {
+            console.log('Invalid choice. Please try again.');
+            manageClaudeChats(rl, page);
         }
     });
 }
