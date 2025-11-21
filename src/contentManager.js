@@ -33,6 +33,12 @@ export class ContentManager {
             if (!this.content.claudeChats) {
                 this.content.claudeChats = [];
             }
+            // Ensure each chat has a 'selectedForEpub' property for backward compatibility
+            this.content.claudeChats.forEach(chat => {
+                if (typeof chat.selectedForEpub === 'undefined') {
+                    chat.selectedForEpub = false;
+                }
+            });
         } catch (error) {
             console.error('Error loading content:', error);
             this.content = { metadata: {}, articles: [], interests: [], chatHighlights: [], claudeChats: [] };
@@ -101,6 +107,15 @@ export class ContentManager {
         return text.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(word => word.length > 0).length;
     }
 
+    toggleClaudeChatSelectionInMemory(chatId) {
+        const chat = this.content.claudeChats.find(c => c.id === chatId);
+        if (chat) {
+            chat.selectedForEpub = !chat.selectedForEpub;
+        } else {
+            console.error(`Error: Chat with ID "${chatId}" not found.`);
+        }
+    }
+
     importClaudeChatsFromFile(filePath) {
         try {
             if (!this.fsUtils.existsSync(filePath)) {
@@ -133,7 +148,8 @@ export class ContentManager {
                         insights: "", // Default or to be filled manually
                         category: "Claude Import", // Default category
                         dateAdded: chat.created_at || new Date().toISOString(), // Use Claude's creation date
-                        originalImportDate: new Date().toISOString() // Mark when it was imported
+                        originalImportDate: new Date().toISOString(), // Mark when it was imported
+                        selectedForEpub: false // Default selection status
                     };
 
                     // Avoid duplicates based on ID

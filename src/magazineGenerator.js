@@ -6,6 +6,58 @@ export class MagazineGenerator {
         this.articleGenerator = articleGenerator;
     }
 
+    formatChatForEPUB(chat) {
+        let content = '';
+        
+        // Add insights if available
+        if (chat.insights && chat.insights.trim()) {
+            content += `<div class="chat-insights">
+                <h2>Key Insights</h2>
+                <p>${chat.insights}</p>
+            </div>`;
+        }
+        
+        // Add conversation
+        content += '<div class="chat-conversation">';
+        content += '<h2>Conversation</h2>';
+        
+        if (chat.conversation && chat.conversation.length > 0) {
+            chat.conversation.forEach(message => {
+                const senderClass = message.sender === 'human' ? 'human-message' : 'assistant-message';
+                const senderLabel = message.sender === 'human' ? 'You' : 'Claude';
+                
+                content += `<div class="message ${senderClass}">
+                    <div class="message-sender">${senderLabel}:</div>
+                    <div class="message-text">${this.escapeHtml(message.text)}</div>
+                </div>`;
+            });
+        } else {
+            content += '<p><em>No conversation content available.</em></p>';
+        }
+        
+        content += '</div>';
+        
+        // Add metadata
+        content += `<div class="chat-metadata">
+            <p><strong>Date:</strong> ${new Date(chat.dateAdded).toLocaleDateString()}</p>
+            <p><strong>Category:</strong> ${chat.category}</p>
+            <p><strong>Messages:</strong> ${chat.conversation ? chat.conversation.length : 0}</p>
+        </div>`;
+        
+        return content;
+    }
+    
+    escapeHtml(text) {
+        if (!text) return '';
+        return text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/\n/g, '<br/>');
+    }
+
     generateMagazine() {
         console.log('Generating magazine...');
 
@@ -31,6 +83,19 @@ export class MagazineGenerator {
                 article.category
             );
         });
+
+        // Add selected Claude chats
+        this.contentManager.content.claudeChats
+            .filter(chat => chat.selectedForEpub)
+            .forEach(chat => {
+                const chatContent = this.formatChatForEPUB(chat);
+                generator.addArticle(
+                    chat.title,
+                    chatContent,
+                    "Claude Conversation",
+                    chat.category
+                );
+            });
 
         // Generate the EPUB file
         const date = new Date();

@@ -1,296 +1,338 @@
-/* EPUB Magazine Styles */
-
-/* Reset and base styles */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
+/* General Body and Typography */
 body {
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: 'Georgia', serif;
     line-height: 1.6;
     color: #333;
-    max-width: 100%;
-    margin: 0 auto;
+    margin: 0;
     padding: 20px;
-    background-color: #fefefe;
+    background-color: #fdfdfd;
 }
 
-/* Cover page styles */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #111;
+    line-height: 1.2;
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+}
+
+h1 {
+    font-size: 2.5em;
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 1em;
+}
+
+h2 {
+    font-size: 2em;
+}
+
+h3 {
+    font-size: 1.5em;
+}
+
+p {
+    margin-bottom: 1em;
+}
+
+a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+blockquote {
+    border-left: 4px solid #ccc;
+    padding-left: 15px;
+    margin-left: 0;
+    font-style: italic;
+    color: #555;
+}
+
+code, pre {
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    background-color: #f4f4f4;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+code {
+    padding: 2px 4px;
+}
+
+pre {
+    padding: 10px;
+    overflow-x: auto;
+    border: 1px solid #ddd;
+}
+
+ul, ol {
+    padding-left: 20px;
+}
+
+/* Cover Image Styling */
 .cover {
     text-align: center;
-    padding: 40px 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    page-break-after: always;
 }
 
-.cover-container {
-    max-width: 600px;
+.cover-image {
+    max-width: 80%;
+    height: auto;
+    margin-top: 50px;
+    border: 5px solid #eee;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
 }
 
-.magazine-title {
+.cover-title {
     font-size: 3em;
-    font-weight: bold;
-    margin-bottom: 30px;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-    letter-spacing: 2px;
+    margin-top: 30px;
+    color: #000;
 }
 
-.issue-info {
-    margin-bottom: 40px;
-}
-
-.issue-number {
+.cover-author {
     font-size: 1.5em;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.issue-date {
-    font-size: 1.2em;
-    opacity: 0.9;
+    margin-top: 10px;
+    color: #555;
 }
 
 .cover-description {
-    font-size: 1.1em;
-    margin-bottom: 30px;
-    opacity: 0.9;
-    line-height: 1.8;
-}
-
-.article-count {
     font-size: 1em;
-    opacity: 0.8;
-    border-top: 1px solid rgba(255,255,255,0.3);
-    padding-top: 20px;
+    margin-top: 20px;
+    color: #777;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /* Table of Contents */
-.toc-container {
-    max-width: 800px;
-    margin: 0 auto;
+.toc {
+    page-break-after: always;
 }
 
-.toc-header {
-    font-size: 2.5em;
-    text-align: center;
-    margin-bottom: 40px;
-    color: #2c3e50;
-    border-bottom: 3px solid #3498db;
-    padding-bottom: 20px;
-}
-
-.toc-list {
-    list-style: none;
-}
-
-.toc-item {
-    margin-bottom: 20px;
-    border-left: 4px solid #3498db;
-    padding-left: 20px;
-    transition: all 0.3s ease;
-}
-
-.toc-item:hover {
-    border-left-color: #e74c3c;
-    background-color: #f8f9fa;
-    padding: 10px 20px;
-    margin: 10px 0;
-}
-
-.toc-link {
-    text-decoration: none;
-    color: inherit;
-    display: block;
-}
-
-.toc-title {
-    display: block;
-    font-size: 1.3em;
-    font-weight: bold;
-    color: #2c3e50;
-    margin-bottom: 5px;
-}
-
-.toc-category {
-    display: inline-block;
-    background-color: #3498db;
-    color: white;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 0.8em;
-    margin-right: 10px;
-}
-
-.toc-author {
-    font-style: italic;
-    color: #7f8c8d;
-    font-size: 0.9em;
-}
-
-/* Article styles */
-.article {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-}
-
-.article-header {
-    margin-bottom: 40px;
-    text-align: center;
-    border-bottom: 2px solid #ecf0f1;
-    padding-bottom: 30px;
-}
-
-.article-title {
-    font-size: 2.5em;
-    color: #2c3e50;
-    margin-bottom: 20px;
-    line-height: 1.2;
-}
-
-.article-meta {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-}
-
-.article-category {
-    background-color: #e74c3c;
-    color: white;
-    padding: 5px 15px;
-    border-radius: 20px;
-    font-size: 0.9em;
-    font-weight: bold;
-}
-
-.article-author {
-    font-style: italic;
-    color: #7f8c8d;
-    font-size: 1.1em;
-}
-
-.article-content {
-    font-size: 1.1em;
-    line-height: 1.8;
-}
-
-.article-content h1, .article-content h2, .article-content h3 {
-    color: #2c3e50;
-    margin: 30px 0 20px 0;
-    line-height: 1.3;
-}
-
-.article-content h1 {
+.toc h1 {
     font-size: 2em;
-    border-bottom: 2px solid #3498db;
-    padding-bottom: 10px;
+    margin-bottom: 1em;
 }
 
-.article-content h2 {
-    font-size: 1.6em;
-    color: #34495e;
-}
-
-.article-content h3 {
-    font-size: 1.3em;
-    color: #7f8c8d;
-}
-
-.article-content p {
-    margin-bottom: 20px;
-    text-align: justify;
-}
-
-.article-content blockquote {
-    border-left: 4px solid #3498db;
-    padding-left: 20px;
-    margin: 30px 0;
-    font-style: italic;
-    background-color: #f8f9fa;
-    padding: 20px;
-    border-radius: 0 8px 8px 0;
-}
-
-.article-content ul, .article-content ol {
-    margin: 20px 0;
-    padding-left: 30px;
-}
-
-.article-content li {
-    margin-bottom: 10px;
-}
-
-.article-content code {
-    background-color: #f4f4f4;
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-family: "Courier New", monospace;
-    font-size: 0.9em;
-}
-
-.article-content pre {
-    background-color: #f4f4f4;
-    padding: 20px;
-    border-radius: 8px;
-    overflow-x: auto;
-    margin: 20px 0;
-}
-
-.article-content pre code {
-    background: none;
+.toc ul {
+    list-style-type: none;
     padding: 0;
 }
 
-/* Images */
+.toc li {
+    margin-bottom: 0.5em;
+}
+
+.toc a {
+    text-decoration: none;
+    color: #333;
+}
+
+.toc a:hover {
+    color: #007bff;
+}
+
+/* Article Styling */
+.article {
+    page-break-before: always;
+    padding-top: 20px;
+}
+
+.article-header {
+    margin-bottom: 2em;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 1em;
+}
+
+.article-title {
+    font-size: 2.2em;
+    margin-bottom: 0.2em;
+}
+
+.article-meta {
+    font-size: 0.9em;
+    color: #666;
+}
+
+.article-meta .author {
+    font-weight: bold;
+}
+
+.article-meta .category {
+    font-style: italic;
+}
+
+.article-content {
+    text-align: justify;
+}
+
 .article-content img {
     max-width: 100%;
     height: auto;
     display: block;
-    margin: 30px auto;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    margin: 20px auto;
+    border-radius: 5px;
 }
 
-/* Responsive design */
-@media screen and (max-width: 768px) {
+/* Custom Block Styles */
+.interest-highlight {
+    background-color: #fffbe6;
+    border: 1px solid #ffeeba;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.interest-highlight h2 {
+    color: #856404;
+    margin-top: 0;
+}
+
+.chat-highlight {
+    background-color: #e2e3e5;
+    border: 1px solid #d6d8db;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.chat-highlight .conversation {
+    background-color: #fff;
+    padding: 15px;
+    border-radius: 5px;
+    white-space: pre-wrap;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.chat-highlight .insights {
+    margin-top: 15px;
+    font-style: italic;
+}
+
+/* Responsive styles for smaller e-readers */
+@media screen and (max-width: 600px) {
     body {
         padding: 10px;
     }
 
-    .magazine-title {
+    h1 {
         font-size: 2em;
     }
 
-    .article-title {
-        font-size: 2em;
+    h2 {
+        font-size: 1.8em;
     }
 
-    .article-meta {
-        flex-direction: column;
-        gap: 10px;
+    .cover-title {
+        font-size: 2.5em;
     }
+}
 
-    .toc-item {
-        padding-left: 15px;
-    }
+/* Chat conversation styles */
+.chat-insights {
+    background-color: #e8f4fd;
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.chat-insights h2 {
+    color: #2980b9;
+    margin-bottom: 15px;
+    font-size: 1.4em;
+}
+
+.chat-conversation {
+    margin-bottom: 30px;
+}
+
+.chat-conversation h2 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 1.6em;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 10px;
+}
+
+.message {
+    margin-bottom: 20px;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #bdc3c7;
+}
+
+.human-message {
+    background-color: #f8f9fa;
+    border-left-color: #3498db;
+    margin-left: 20px;
+}
+
+.assistant-message {
+    background-color: #fff5f5;
+    border-left-color: #e74c3c;
+    margin-right: 20px;
+}
+
+.message-sender {
+    font-weight: bold;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.human-message .message-sender {
+    color: #2980b9;
+}
+
+.assistant-message .message-sender {
+    color: #c0392b;
+}
+
+.message-text {
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.chat-metadata {
+    background-color: #f4f4f4;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 30px;
+    border: 1px solid #ddd;
+}
+
+.chat-metadata p {
+    margin-bottom: 8px;
+    font-size: 0.9em;
+    color: #555;
+}
+
+.chat-metadata p:last-child {
+    margin-bottom: 0;
 }
 
 /* Print styles */
 @media print {
     .cover {
-        background: white;
-        color: black;
+        page-break-after: always;
+    }
+
+    .toc {
+        page-break-after: always;
     }
 
     .article {
         page-break-before: always;
+    }
+    
+    .human-message, .assistant-message {
+        background-color: white;
+        border: 1px solid #ddd;
     }
 }
